@@ -10,18 +10,19 @@ dns:
   follow-rule: true
   default-nameserver:
     - https://223.5.5.5/dns-query
-    - https://223.6.6.6/dns-query
+    - https://1.12.12.12/dns-query
   # Stash 为节点域名使用独立的直连解析链路，不跟随代理规则。
   proxy-server-nameserver:
     - https://223.5.5.5/dns-query
-    - https://223.6.6.6/dns-query
+    - https://1.12.12.12/dns-query
   nameserver: &foreign_doh
     - https://1.1.1.1/dns-query
-    - https://1.0.0.1/dns-query
+    - https://8.8.8.8/dns-query
   nameserver-policy:
-    "+.italki.com": &domestic_doh
+    "geosite:private": &domestic_doh
       - https://223.5.5.5/dns-query
-      - https://223.6.6.6/dns-query
+      - https://1.12.12.12/dns-query
+    "+.italki.com": *domestic_doh
     "+.haoqianwei.com": *domestic_doh
     "+.haoqianwei.cn": *domestic_doh
     # 按 INI 的业务规则顺序匹配：FCM 优先于 Google，AI/GitHub 优先于微软。
@@ -30,11 +31,11 @@ dns:
     "geosite:oracle": *domestic_doh
     "geosite:bbc,telegram,github": *foreign_doh
     "geosite:onedrive,microsoft,apple": *domestic_doh
-    "geosite:private,cn": *domestic_doh
+    "geosite:cn": *domestic_doh
   # 本地服务返回真实地址，避免 Fake-IP 影响局域网访问。
   fake-ip-filter:
     - "geosite:private"
-  # 不配置 fallback，未知域名只查询代理侧 Cloudflare DoH。
+  # 不配置 fallback，未知域名只查询代理侧 Cloudflare / Google DoH。
 
 rule-providers:
   # 与 clash/clash.ini 所用 geoip-lite.dat 同源，由 Stash 每日更新。
