@@ -31,7 +31,7 @@ https://raw.githubusercontent.com/haoqianwei/my-clash-ini/main/clash/clash.ini
 
 然后选择支持 Mihomo 的 Clash 转换目标，通常是 `target=clash&new_name=true`。转换服务须能访问 GitHub Raw，并允许读取 `clash_rule_base` 指定的远程 YAML 基础模板。只支持本地基础模板的自建转换服务，可将 `clash/clash-base.yaml` 放到服务的 `base/` 目录，并把 INI 中的 `clash_rule_base` 改为 `base/clash-base.yaml`。
 
-更新订阅后，在 OpenClash 中选择 redir-host、启用 DNS 劫持和 DNS 遵循规则。基础模板默认 DNS 端口为 `7874`，实际以 OpenClash 设置和运行配置为准。不要再通过“自定义上游 DNS”“追加运营商 DNS”等覆写选项加入另一组上游。
+更新订阅后，在 OpenClash 中选择 redir-host 并启用 DNS 劫持；模板中 DNS 上游均已通过 `#DIRECT` / `#🚀 国外流量` 显式指定出口，不需要启用“DNS 遵循规则”（`respect-rules: false`）。基础模板默认 DNS 端口为 `7874`，实际以 OpenClash 设置和运行配置为准。不要再通过“自定义上游 DNS”“追加运营商 DNS”等覆写选项加入另一组上游。
 
 进程匹配由 OpenClash 的覆写设置管理，路由器上可选择关闭（`off`）。模板不写入 `find-process-mode`：转换器可能把字符串 `"off"` 输出为无引号的 `off`，随后被 OpenClash 的 YAML 1.1 解析器读成布尔值 `false`，导致内核报 `invalid find process mode`。
 
@@ -43,20 +43,20 @@ https://raw.githubusercontent.com/haoqianwei/my-clash-ini/main/clash/clash.ini
 
 | 查询类型 | 解析方式 |
 | --- | --- |
-| 国内、私有域名 | 阿里 DoH `223.5.5.5` / `223.6.6.6`，指定 `#DIRECT` |
+| 国内、私有域名 | 阿里 / 腾讯 DoH `223.5.5.5` / `1.12.12.12`，指定 `#DIRECT` |
 | 既有业务例外：`italki.com`、`haoqianwei.com`、`haoqianwei.cn` | 同上，保留原有解析需求 |
 | 默认直连业务：Google FCM、Zoom、Oracle、OneDrive、微软、Apple | 同上，DNS 与默认业务出口保持一致 |
-| 其他域名 | Cloudflare DoH `1.1.1.1` / `1.0.0.1`，指定 `#🚀 国外流量` |
+| 其他域名 | Cloudflare / Google DoH `1.1.1.1` / `8.8.8.8`，指定 `#🚀 国外流量` |
 | 代理节点域名 | 独立的直连加密解析，避免依赖尚未建立的代理 |
-| DoH 服务的引导解析 | IP 地址形式的阿里 DoH，无需先查询 DoH 域名 |
+| DoH 服务的引导解析 | IP 地址形式的阿里 / 腾讯 DoH，无需先查询 DoH 域名 |
 
-没有 `fallback` 和 `fallback-filter`：未知域名默认只使用代理侧解析器。DNS 集合策略按 INI 中的业务规则顺序排列：FCM 直连优先于 Google 代理，AI、GitHub 等代理分类优先于微软直连，避免重叠域名落到错误的 DNS 出口。
+没有 `fallback` 和 `fallback-filter`：未知域名默认只使用代理侧解析器。DNS 集合策略按 INI 中的业务规则顺序排列：私有域名最先匹配，FCM 直连优先于 Google 代理，AI、GitHub 等代理分类优先于微软直连，避免重叠域名落到错误的 DNS 出口。
 
-DNS 按默认业务策略静态分类，适用于业务分组很少调整的使用方式。以后手动切换某个业务组的直连/代理选项时，需要同步考虑对应 DNS 策略。
+DNS 按默认业务策略静态分类，适用于业务分组很少调整的使用方式。模板启用了 `sniffer.override-destination: true`（排除 `Mijia Cloud` 和 `+.push.apple.com`），当部分业务组切到不同地区节点或将默认直连业务手动切至代理时，可将嗅探到的域名交给出口节点就近解析。
 
 `nameserver-policy` 的 YAML 引用仅用于复用国内解析器列表。`proxy-server-nameserver` 使用独立列表，订阅需要专用节点 DoH 时可单独修改，不会影响业务域名的 DNS 策略。
 
-`proxy-server-nameserver` 中的 DoH 地址不加 `#DIRECT`：Mihomo 对此项默认直连，不受 `respect-rules` 影响。OpenClash 的检测逻辑会将 `#DIRECT` 也视为代理标记；全部地址都带此后缀时，会提示“Proxy-server-nameserver 选项可能全部设置了代理选项”并自动追加 DNS。这里只去掉节点解析器的后缀，`nameserver-policy` 中的 `#DIRECT` 仍需保留。
+`proxy-server-nameserver` 中的 DoH 地址不加 `#DIRECT`：Mihomo 对此项默认直连。OpenClash 的检测逻辑会将 `#DIRECT` 也视为代理标记；全部地址都带此后缀时，会提示“Proxy-server-nameserver 选项可能全部设置了代理选项”并自动追加 DNS。这里只去掉节点解析器的后缀，`nameserver-policy` 中的 `#DIRECT` 仍需保留。
 
 `🚀 国外流量` 必须保持为代理出口。如果重命名策略组，需要同步修改 YAML 中的 `#策略组` 后缀。浏览器或应用自行指定的 DoH 不属于 53 端口劫持范围；希望使用这套 DNS 分流时，应让应用使用系统 DNS。
 
@@ -74,12 +74,12 @@ OpenClash 也可能覆写端口、控制器、嗅探或 DNS 配置。排查时�
 
 更新订阅后，先检查 `/etc/openclash/config.yaml`：
 
-- `dns.enhanced-mode` 为 `redir-host`。
+- `dns.enhanced-mode` 为 `redir-host`，`dns.respect-rules` 为 `false`。
 - 默认 `nameserver` 包含 `#🚀 国外流量`，国内策略包含 `#DIRECT`。
-- 默认直连业务使用阿里 DoH，AI、GitHub 等更早命中的代理业务仍使用 Cloudflare DoH。
+- 默认直连业务使用阿里 / 腾讯 DoH，AI、GitHub 等更早命中的代理业务仍使用 Cloudflare / Google DoH。
 - 没有额外的 `fallback`、`direct-nameserver` 或运营商 DNS。
 - 节点域名解析不依赖代理，国内 DoH 和国外代理节点均能正常连接。
-- 订阅原文件的 `proxy-server-nameserver` 为不带 `#DIRECT` 的阿里 DoH，加载时不再出现上述自动追加 DNS 提示；若最终运行文件仍有额外地址或 `#DIRECT`，检查自定义覆写脚本。
+- 订阅原文件的 `proxy-server-nameserver` 为不带 `#DIRECT` 的阿里 / 腾讯 DoH，加载时不再出现上述自动追加 DNS 提示；若最终运行文件仍有额外地址或 `#DIRECT`，检查自定义覆写脚本。
 
 从 Wi-Fi 客户端分别测试国内域名、国外域名，以及手动指定 `8.8.8.8` 的 UDP / TCP 查询；结合 Mihomo 连接记录确认国外 DoH 的代理链。DNS 测试显示国内解析器时，应检查被测域名是否属于国内或业务例外，及浏览器是否启用了自定义 DoH。
 
