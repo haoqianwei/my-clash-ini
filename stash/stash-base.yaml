@@ -17,7 +17,7 @@ dns:
     - https://1.12.12.12/dns-query
   nameserver: &foreign_doh
     - https://1.1.1.1/dns-query
-    - https://8.8.8.8/dns-query
+    - https://1.0.0.1/dns-query
   nameserver-policy:
     "geosite:private": &domestic_doh
       - https://223.5.5.5/dns-query
@@ -35,7 +35,7 @@ dns:
   # 本地服务返回真实地址，避免 Fake-IP 影响局域网访问。
   fake-ip-filter:
     - "geosite:private"
-  # 不配置 fallback，未知域名只查询代理侧 Cloudflare / Google DoH。
+  # 不配置 fallback，未知域名只查询代理侧 Cloudflare DoH。
 
 rule-providers:
   # 与 clash/clash.ini 所用 geoip-lite.dat 同源，由 Stash 每日更新。

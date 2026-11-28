@@ -46,7 +46,7 @@ https://raw.githubusercontent.com/haoqianwei/my-clash-ini/main/clash/clash.ini
 | 国内、私有域名 | 阿里 / 腾讯 DoH `223.5.5.5` / `1.12.12.12`，指定 `#DIRECT` |
 | 既有业务例外：`italki.com`、`haoqianwei.com`、`haoqianwei.cn` | 同上，保留原有解析需求 |
 | 默认直连业务：Google FCM、Zoom、Oracle、OneDrive、微软、Apple | 同上，DNS 与默认业务出口保持一致 |
-| 其他域名 | Cloudflare / Google DoH `1.1.1.1` / `8.8.8.8`，指定 `#🚀 国外流量` |
+| 其他域名 | Cloudflare DoH `1.1.1.1` 和 `1.0.0.1`，均指定 `#🚀 国外流量` |
 | 代理节点域名 | 独立的直连加密解析，避免依赖尚未建立的代理 |
 | DoH 服务的引导解析 | IP 地址形式的阿里 / 腾讯 DoH，无需先查询 DoH 域名 |
 
@@ -54,7 +54,7 @@ https://raw.githubusercontent.com/haoqianwei/my-clash-ini/main/clash/clash.ini
 
 DNS 按默认业务策略静态分类，适用于业务分组很少调整的使用方式。模板启用了 `sniffer.override-destination: true`（排除 `Mijia Cloud` 和 `+.push.apple.com`），当部分业务组切到不同地区节点或将默认直连业务手动切至代理时，可将嗅探到的域名交给出口节点就近解析。
 
-`nameserver-policy` 的 YAML 引用仅用于复用国内解析器列表。`proxy-server-nameserver` 使用独立列表，订阅需要专用节点 DoH 时可单独修改，不会影响业务域名的 DNS 策略。
+`nameserver-policy` 通过 YAML 引用复用国内和国外解析器列表。`proxy-server-nameserver` 使用独立列表，订阅需要专用节点 DoH 时可单独修改，不会影响业务域名的 DNS 策略。
 
 `proxy-server-nameserver` 中的 DoH 地址不加 `#DIRECT`：Mihomo 对此项默认直连。OpenClash 的检测逻辑会将 `#DIRECT` 也视为代理标记；全部地址都带此后缀时，会提示“Proxy-server-nameserver 选项可能全部设置了代理选项”并自动追加 DNS。这里只去掉节点解析器的后缀，`nameserver-policy` 中的 `#DIRECT` 仍需保留。
 
@@ -76,12 +76,12 @@ OpenClash 也可能覆写端口、控制器、嗅探或 DNS 配置。排查时�
 
 - `dns.enhanced-mode` 为 `redir-host`，`dns.respect-rules` 为 `false`。
 - 默认 `nameserver` 包含 `#🚀 国外流量`，国内策略包含 `#DIRECT`。
-- 默认直连业务使用阿里 / 腾讯 DoH，AI、GitHub 等更早命中的代理业务仍使用 Cloudflare / Google DoH。
+- 默认直连业务使用阿里 / 腾讯 DoH，AI、GitHub 等更早命中的代理业务使用 Cloudflare DoH。
 - 没有额外的 `fallback`、`direct-nameserver` 或运营商 DNS。
 - 节点域名解析不依赖代理，国内 DoH 和国外代理节点均能正常连接。
 - 订阅原文件的 `proxy-server-nameserver` 为不带 `#DIRECT` 的阿里 / 腾讯 DoH，加载时不再出现上述自动追加 DNS 提示；若最终运行文件仍有额外地址或 `#DIRECT`，检查自定义覆写脚本。
 
-从 Wi-Fi 客户端分别测试国内域名、国外域名，以及手动指定 `8.8.8.8` 的 UDP / TCP 查询；结合 Mihomo 连接记录确认国外 DoH 的代理链。DNS 测试显示国内解析器时，应检查被测域名是否属于国内或业务例外，及浏览器是否启用了自定义 DoH。
+从 Wi-Fi 客户端分别测试国内域名、国外域名，以及手动指定 `1.1.1.1` 的 UDP / TCP 查询。结合 Mihomo 连接记录确认国外 DoH 的代理链。DNS 测试显示国内解析器时，应检查被测域名是否属于国内或业务例外，及浏览器是否启用了自定义 DoH。
 
 ## Stash
 
@@ -106,14 +106,14 @@ https://raw.githubusercontent.com/haoqianwei/my-clash-ini/main/stash/stash.ini
 
 ### 与 Clash / Mihomo 配置的差异
 
-- DNS 使用 Stash 的 `follow-rule: true`。INI 顶部将阿里 / 腾讯 DoH 的 IP 设为直连、Cloudflare / Google DoH 的 IP 设为 `🚀 国外流量`，不使用 Mihomo 的 `respect-rules` 或 DNS 地址中的 `#策略组` 后缀。
-- 私有域名最先匹配，国内域名、既有业务例外，以及默认直连的 FCM、Zoom、Oracle、OneDrive、微软、Apple 使用阿里 / 腾讯 DoH；默认代理业务和未分类域名使用经代理访问的 Cloudflare / Google DoH。DNS 集合策略与 `clash/clash.ini` 的业务规则顺序一致。节点域名由独立的 `proxy-server-nameserver` 直连解析，不配置 `fallback`。
+- DNS 使用 Stash 的 `follow-rule: true`。INI 顶部将阿里 / 腾讯 DoH 的 IP 设为直连，将 Cloudflare DoH 的 `1.1.1.1` 和 `1.0.0.1` 设为 `🚀 国外流量`。
+- 私有域名最先匹配，国内域名、既有业务例外，以及默认直连的 FCM、Zoom、Oracle、OneDrive、微软、Apple 使用阿里 / 腾讯 DoH。默认代理业务和未分类域名使用经代理访问的 Cloudflare DoH。DNS 集合策略与 `clash/clash.ini` 的业务规则顺序一致。节点域名由独立的 `proxy-server-nameserver` 直连解析，不配置 `fallback`。
 - 保留 Stash 自带的 Fake-IP 接管方式，不配置路由器的 redir/tproxy 端口、DNS 监听、Mihomo 嗅探或地理数据库参数。私有域名返回真实 IP；对应本地服务仍须能从运行 Stash 的设备访问。
 - Stash 的 `GEOIP` 使用 MaxMind 数据库（保留 `GEOIP,LAN`）。Telegram 域名保留 `GEOSITE,telegram`，IP 则使用独立的 `telegram-ip` 规则集，来源与原 `geoip-lite.dat` 相同，每 24 小时更新。
 
 地区组仍要求订阅提供名称匹配的节点，“优选节点”仍按“落地”筛选。空组回退、FCM 直连、苹果和微软默认直连等行为沿用原配置。
 
-导入后，在 Stash 中确认国外策略组选择了有效代理，检查国内 DNS 直连、Cloudflare / Google DoH 经代理，以及 Telegram IP 连接命中 `📲 Telegram`。Stash 专用参数参考[官方 DNS 文档](https://stash.wiki/features/dns-server)、[规则类型](https://stash.wiki/rules/rule-types)和[规则集合](https://stash.wiki/rules/rule-set)。
+导入后，在 Stash 中确认国外策略组选择了有效代理，检查国内 DNS 直连、Cloudflare DoH 经代理，以及 Telegram IP 连接命中 `📲 Telegram`。Stash 专用参数参考[官方 DNS 文档](https://stash.wiki/features/dns-server)、[规则类型](https://stash.wiki/rules/rule-types)和[规则集合](https://stash.wiki/rules/rule-set)。
 
 ### 验证
 
