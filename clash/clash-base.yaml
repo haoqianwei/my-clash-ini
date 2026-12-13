@@ -51,8 +51,9 @@ dns:
     "+.italki.com": *domestic_doh
     "+.haoqianwei.com": *domestic_doh
     "+.haoqianwei.cn": *domestic_doh
-    # 按 INI 的业务规则顺序匹配：FCM 优先于 Google，AI/GitHub 优先于微软。
-    "geosite:googlefcm,zoom": *domestic_doh
+    # 按 INI 的业务规则顺序匹配：AI/GitHub 优先于微软。
+    "geosite:googlefcm": *foreign_doh
+    "geosite:zoom": *domestic_doh
     "geosite:category-ai-!cn,google,tiktok": *foreign_doh
     "geosite:oracle": *domestic_doh
     "geosite:bbc,telegram,github": *foreign_doh
