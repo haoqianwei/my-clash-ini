@@ -24,6 +24,8 @@ dns:
     "+.italki.com": *domestic_doh
     "+.haoqianwei.com": *domestic_doh
     "+.haoqianwei.cn": *domestic_doh
+    "+.kanju.ai": *domestic_doh
+    "+.kanju.com": *domestic_doh
     # 按 INI 的业务规则顺序匹配：AI/GitHub 优先于微软。
     "geosite:googlefcm": *foreign_doh
     "geosite:zoom": *domestic_doh

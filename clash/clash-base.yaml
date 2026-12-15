@@ -50,6 +50,7 @@ dns:
     "+.italki.com": *domestic_doh
     "+.haoqianwei.com": *domestic_doh
     "+.haoqianwei.cn": *domestic_doh
+    "rule-set:kanju": *domestic_doh
     # 按 INI 的业务规则顺序匹配：AI/GitHub 优先于微软。
     "geosite:googlefcm": *foreign_doh
     "geosite:zoom": *domestic_doh
@@ -76,6 +77,13 @@ sniffer:
   skip-domain:
     - "Mijia Cloud"
     - "+.push.apple.com"
+
+rule-providers:
+  kanju:
+    type: inline
+    behavior: classical
+    payload:
+      - 'DOMAIN-REGEX,^([^.]+\.)*kanju[a-zA-Z0-9-]*\.(ai|com)$'
 
 # 节点、策略组、流量规则由 subconverter 生成。
 proxies: []
