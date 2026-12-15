@@ -43,12 +43,12 @@ https://raw.githubusercontent.com/haoqianwei/my-clash-ini/main/clash/clash.ini
 
 | 查询类型 | 解析方式 |
 | --- | --- |
-| 国内、私有域名 | 阿里 / 腾讯 DoH `223.5.5.5` / `1.12.12.12`，指定 `#DIRECT` |
+| 国内、私有域名 | 阿里 / 腾讯 DoH `223.5.5.5` / `doh.pub`，指定 `#DIRECT` |
 | 既有业务例外：`italki.com`、`haoqianwei.com`、`haoqianwei.cn` | 同上，保留原有解析需求 |
 | 默认直连业务：Zoom、Oracle、OneDrive、微软、Apple | 同上，DNS 与默认业务出口保持一致 |
 | Google（含 FCM）及其他代理或未分类域名 | Cloudflare DoH `1.1.1.1` 和 `1.0.0.1`，均指定 `#🚀 国外流量` |
 | 代理节点域名 | 独立的直连加密解析，避免依赖尚未建立的代理 |
-| DoH 服务的引导解析 | IP 地址形式的阿里 / 腾讯 DoH，无需先查询 DoH 域名 |
+| DoH 服务的引导解析 | IP 地址形式的阿里 DoH `223.5.5.5`，无需先查询 DoH 域名 |
 
 没有 `fallback` 和 `fallback-filter`：未知域名默认只使用代理侧解析器。DNS 集合策略按 INI 中的业务规则顺序排列：私有域名最先匹配，FCM 与 Google 均使用代理侧解析器，AI、GitHub 等代理分类优先于微软直连，避免重叠域名落到错误的 DNS 出口。
 
@@ -106,7 +106,7 @@ https://raw.githubusercontent.com/haoqianwei/my-clash-ini/main/stash/stash.ini
 
 ### 与 Clash / Mihomo 配置的差异
 
-- DNS 使用 Stash 的 `follow-rule: true`。INI 顶部将阿里 / 腾讯 DoH 的 IP 设为直连，将 Cloudflare DoH 的 `1.1.1.1` 和 `1.0.0.1` 设为 `🚀 国外流量`。
+- DNS 使用 Stash 的 `follow-rule: true`。INI 顶部将阿里 DoH 的 `223.5.5.5` 和腾讯 DoH 的 `doh.pub` 设为直连，将 Cloudflare DoH 的 `1.1.1.1` 和 `1.0.0.1` 设为 `🚀 国外流量`。
 - 私有域名最先匹配，国内域名、既有业务例外，以及默认直连的 Zoom、Oracle、OneDrive、微软、Apple 使用阿里 / 腾讯 DoH。默认代理业务和未分类域名使用经代理访问的 Cloudflare DoH。DNS 集合策略与 `clash/clash.ini` 的业务规则顺序一致。节点域名由独立的 `proxy-server-nameserver` 直连解析，不配置 `fallback`。
 - 保留 Stash 自带的 Fake-IP 接管方式，不配置路由器的 redir/tproxy 端口、DNS 监听、Mihomo 嗅探或地理数据库参数。私有域名返回真实 IP；对应本地服务仍须能从运行 Stash 的设备访问。
 - Stash 的 `GEOIP` 使用 MaxMind 数据库（保留 `GEOIP,LAN`）。Telegram 域名保留 `GEOSITE,telegram`，IP 则使用独立的 `telegram-ip` 规则集，来源与原 `geoip-lite.dat` 相同，每 24 小时更新。

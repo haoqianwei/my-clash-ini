@@ -6,22 +6,21 @@ ipv6: false
 
 dns:
   ipv6: false
-  # Stash 通过 stash.ini 中的 DoH IP 规则决定 DNS 出口。
+  # Stash 通过 stash.ini 中的 DoH 域名和 IP 规则决定 DNS 出口。
   follow-rule: true
   default-nameserver:
     - https://223.5.5.5/dns-query
-    - https://1.12.12.12/dns-query
   # Stash 为节点域名使用独立的直连解析链路，不跟随代理规则。
   proxy-server-nameserver:
     - https://223.5.5.5/dns-query
-    - https://1.12.12.12/dns-query
+    - https://doh.pub/dns-query
   nameserver: &foreign_doh
     - https://1.1.1.1/dns-query
     - https://1.0.0.1/dns-query
   nameserver-policy:
     "geosite:private": &domestic_doh
       - https://223.5.5.5/dns-query
-      - https://1.12.12.12/dns-query
+      - https://doh.pub/dns-query
     "+.italki.com": *domestic_doh
     "+.haoqianwei.com": *domestic_doh
     "+.haoqianwei.cn": *domestic_doh
