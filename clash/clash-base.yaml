@@ -82,6 +82,8 @@ rule-providers:
   kanju:
     type: inline
     behavior: classical
+    # SubConverter-Extended 转换规则集时需要读取 path。
+    path: ./rules/kanju.yaml
     payload:
       - 'DOMAIN-REGEX,^([^.]+\.)*kanju[a-zA-Z0-9-]*\.(ai|com)$'
 
