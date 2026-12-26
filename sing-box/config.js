@@ -1,4 +1,4 @@
-// Sub-Store 文件脚本，sing-box 1.14+ / OpenWrt fw4
+// Sub-Store 文件脚本，Momo / sing-box 1.14+ / OpenWrt fw4
 const nodes = await produceArtifact({
   type: 'collection', name: 'Singbox', platform: 'sing-box', produceType: 'internal'
 })
@@ -38,7 +38,7 @@ const policies = [
   [{ rule_set: 'geoip-cn' }, direct]
 ]
 const rules = [
-  { port: 53, action: 'hijack-dns' },
+  { inbound: 'dns-in', action: 'hijack-dns' },
   { ip_is_private: true, outbound: direct },
   { action: 'sniff', timeout: '300ms' }
 ]
@@ -64,6 +64,9 @@ for (const [match, outbound, preferred = main] of policies) {
     })
   }
 }
+for (const node of nodes) {
+  if (node.type === 'naive') node.udp_over_tcp = true
+}
 outbounds.push(...nodes)
 if (tags.some(tag => !tag) || new Set(outbounds.map(o => o.tag)).size !== outbounds.length) {
   throw new Error('节点名称为空、重复或与策略组重名')
@@ -73,12 +76,14 @@ $content = JSON.stringify({
   log: { level: 'warn' },
   experimental: {
     cache_file: { enabled: true, path: '/tmp/sing-box-openwrt.db' },
-    clash_api: { external_controller: '127.0.0.1:9090' }
+    clash_api: { external_controller: '0.0.0.0:9090' }
   },
-  inbounds: [{
-    type: 'tun', interface_name: 'singtun0', address: ['172.19.0.1/30', 'fdfe:dcba:9876::1/126'],
-    auto_route: true, auto_redirect: true, stack: 'system'
-  }],
+  // Momo 按入站标签和端口生成防火墙及策略路由规则。
+  inbounds: [
+    { type: 'direct', tag: 'dns-in', listen: '0.0.0.0', listen_port: 1053 },
+    { type: 'redirect', tag: 'redirect-in', listen: '0.0.0.0', listen_port: 7892 },
+    { type: 'tproxy', tag: 'tproxy-in', listen: '0.0.0.0', listen_port: 7893, network: 'udp' }
+  ],
   outbounds,
   http_clients: [{ tag: 'rules', detour: main }],
   dns: {
