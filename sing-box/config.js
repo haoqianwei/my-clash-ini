@@ -7,6 +7,7 @@ if (!Array.isArray(nodes) || !nodes.length) throw new Error('Singbox 没有可�
 const main = '🚀 国外流量'
 const auto = '⚡ 自动选择'
 const direct = 'DIRECT'
+const fakeIP = 'fake-ip-dns-server' // 与 Momo 的 fake_ip_dns_server_tag 一致
 const tags = nodes.map(node => node.tag)
 const outbounds = [
   { type: 'direct', tag: direct },
@@ -40,7 +41,8 @@ const policies = [
 const rules = [
   { inbound: 'dns-in', action: 'hijack-dns' },
   { ip_is_private: true, outbound: direct },
-  { action: 'sniff', timeout: '300ms' }
+  // FakeIP 已还原为域名，只对仍以 IPv4 为目标的连接嗅探。
+  { ip_version: 4, action: 'sniff', timeout: '300ms' }
 ]
 const dnsRules = []
 const sets = []
@@ -53,7 +55,16 @@ for (const [match, outbound, preferred = main] of policies) {
   const tag = match.rule_set
   const ip = tag && tag.startsWith('geoip-')
   if (!ip) {
-    dnsRules.push({ ...match, server: outbound === direct || preferred === direct ? 'cn' : 'global' })
+    const useDirect = outbound === direct || preferred === direct
+    if (!useDirect) {
+      const client = { ...match, inbound: 'dns-in' }
+      dnsRules.push(
+        { ...client, query_type: 'A', server: fakeIP },
+        { ...client, query_type: ['AAAA', 'HTTPS', 'SVCB'], action: 'predefined', rcode: 'NOERROR' }
+      )
+    }
+    // 在下一条策略前处理其余查询，避免重叠域名改用其他上游。
+    dnsRules.push({ ...match, server: useDirect ? 'cn' : 'global' })
   }
   if (tag) {
     const path = ip ? 'geoip/' + tag.slice(6) : 'geosite/' + tag
@@ -75,7 +86,7 @@ if (tags.some(tag => !tag) || new Set(outbounds.map(o => o.tag)).size !== outbou
 $content = JSON.stringify({
   log: { level: 'warn' },
   experimental: {
-    cache_file: { enabled: true, path: '/tmp/sing-box-openwrt.db' },
+    cache_file: { enabled: true, path: '/tmp/sing-box-openwrt.db', store_fakeip: true },
     clash_api: { external_controller: '0.0.0.0:9090' }
   },
   // Momo 按入站标签和端口生成防火墙及策略路由规则。
@@ -89,7 +100,8 @@ $content = JSON.stringify({
   dns: {
     servers: [
       { type: 'https', tag: 'cn', server: '223.5.5.5' },
-      { type: 'https', tag: 'global', server: '1.1.1.1', detour: main }
+      { type: 'https', tag: 'global', server: '1.1.1.1', detour: main },
+      { type: 'fakeip', tag: fakeIP, inet4_range: '198.18.0.0/15' }
     ],
     rules: dnsRules, final: 'global', reverse_mapping: true, strategy: 'ipv4_only'
   },
