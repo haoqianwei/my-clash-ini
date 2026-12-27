@@ -19,7 +19,7 @@ Clash（Mihomo 内核）配置由两个文件组成：
 | [clash.ini](clash/clash.ini) | subconverter 外部配置：生成策略组和流量规则 |
 | [clash-base.yaml](clash/clash-base.yaml) | Mihomo 基础模板：redir-host、DNS 分流和嗅探 |
 
-其他 Clash 转换配置：[clash-country.ini](clash/clash-country.ini)、[clash-relay.ini](clash/clash-relay.ini)、[tiktok.ini](clash/tiktok.ini)。这套配置需要 Mihomo 内核，也可用于 OpenClash。
+其他 Clash 转换配置：[openclash.ini](clash/openclash.ini)（去掉地区与优选分组，仅保留自动选择与手动节点）、[clash-country.ini](clash/clash-country.ini)、[clash-relay.ini](clash/clash-relay.ini)、[tiktok.ini](clash/tiktok.ini)。这套配置需要 Mihomo 内核，也可用于 OpenClash。
 
 ### 使用方式
 
