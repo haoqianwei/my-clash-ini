@@ -24,8 +24,7 @@ dns:
     "+.italki.com": *domestic_doh
     "+.haoqianwei.com": *domestic_doh
     "+.haoqianwei.cn": *domestic_doh
-    "+.kanju.ai": *domestic_doh
-    "+.kanju.com": *domestic_doh
+    "rule-set:kanju": *domestic_doh
     # 按 INI 的业务规则顺序匹配：AI/GitHub 优先于微软。
     "geosite:googlefcm": *foreign_doh
     "geosite:zoom": *domestic_doh
@@ -40,6 +39,11 @@ dns:
   # 不配置 fallback，未知域名只查询代理侧 Cloudflare DoH。
 
 rule-providers:
+  kanju:
+    type: inline
+    behavior: classical
+    payload:
+      - 'DOMAIN-REGEX,^([^.]+\.)*kanju[a-zA-Z0-9-]*\.(ai|com)$'
   # 与 clash/clash.ini 所用 geoip-lite.dat 同源，由 Stash 每日更新。
   telegram-ip:
     behavior: ipcidr

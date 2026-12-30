@@ -4,9 +4,9 @@
 
 | 目录 | 内容 |
 | --- | --- |
-| [clash/](clash/) | Clash / Mihomo 转换配置及基础模板，包括地区分组、中转和 TikTok 配置 |
+| [clash/](clash/) | Clash / Mihomo 转换配置及基础模板，提供地区分组、自动选择和纯手动三个版本 |
 | [stash/](stash/) | Stash 专用转换配置及基础模板 |
-| [rules/](rules/) | 可独立引用的个人域名、italki 和 Zoom 规则集 |
+| [sing-box/](sing-box/) | Momo / sing-box 透明代理配置生成脚本和使用说明 |
 
 配置按客户端分类，INI 与对应的基础 YAML 放在同一目录。调整目录后，客户端中的订阅转换地址需要改为下文的新地址；新路径在提交并推送到 `main` 后生效。
 
@@ -19,7 +19,7 @@ Clash（Mihomo 内核）配置由两个文件组成：
 | [clash.ini](clash/clash.ini) | subconverter 外部配置：生成策略组和流量规则 |
 | [clash-base.yaml](clash/clash-base.yaml) | Mihomo 基础模板：redir-host、DNS 分流和嗅探 |
 
-其他 Clash 转换配置：[openclash.ini](clash/openclash.ini)（去掉地区与优选分组，仅保留自动选择与手动节点）、[clash-manual.ini](clash/clash-manual.ini)（在 `openclash.ini` 基础上进一步去掉自动选择，仅保留手动节点）、[clash-country.ini](clash/clash-country.ini)、[clash-relay.ini](clash/clash-relay.ini)、[tiktok.ini](clash/tiktok.ini)。这套配置需要 Mihomo 内核，也可用于 OpenClash。
+其他 Clash 转换配置包括 [openclash.ini](clash/openclash.ini)（去掉地区与优选分组，仅保留自动选择与手动节点）和 [clash-manual.ini](clash/clash-manual.ini)（在 `openclash.ini` 基础上进一步去掉自动选择，仅保留手动节点）。这套配置需要 Mihomo 内核，也可用于 OpenClash。
 
 ### 使用方式
 
@@ -35,7 +35,7 @@ https://raw.githubusercontent.com/haoqianwei/my-clash-ini/main/clash/clash.ini
 
 进程匹配由 OpenClash 的覆写设置管理，路由器上可选择关闭（`off`）。模板不写入 `find-process-mode`：转换器可能把字符串 `"off"` 输出为无引号的 `off`，随后被 OpenClash 的 YAML 1.1 解析器读成布尔值 `false`，导致内核报 `invalid find process mode`。
 
-模板将地理数据库定时更新交给 OpenClash：请在 OpenClash 中启用 GeoIP / GeoSite 数据更新。订阅应提供对应地区节点；“优选节点”按名称中的“落地”筛选，延续 `clash/clash-country.ini` 的分组方式。
+请在 OpenClash 中启用 GeoIP / GeoSite 数据定时更新。订阅应提供对应地区的节点。“优选节点”分组会筛选名称中包含“落地”的节点。
 
 本地 Cord 节点通过 OpenClash 的本地节点配置或自定义覆写单独维护，节点凭据不放在仓库模板中。
 
@@ -121,13 +121,3 @@ https://raw.githubusercontent.com/haoqianwei/my-clash-ini/main/stash/stash.ini
 ### 验证
 
 默认版已使用 MetaCubeX/subconverter v0.9.2 发布包，将包含五个地区、落地节点和流量说明条目的模拟订阅转换为完整 YAML，确认保留 6 个有效节点、16 个策略组和 29 条规则。检查了策略组引用与循环、例外规则顺序、四个 DoH IP 的出口，以及 Telegram IPv4/IPv6 规则集。尚未在 Stash 客户端进行连接实测。
-
-## 共享规则集
-
-以下文件均为 Clash classical 格式，规则内容位于 `payload` 下，可供转换配置或兼容客户端单独引用。
-
-| 文件 | 内容 |
-| --- | --- |
-| [haoqianwei-rule-provider.yaml](rules/haoqianwei-rule-provider.yaml) | `haoqianwei.com`、`haoqianwei.cn` 域名 |
-| [italki-rule-provider.yaml](rules/italki-rule-provider.yaml) | 域名关键词 `italki` |
-| [zoom-rule-provider.yaml](rules/zoom-rule-provider.yaml) | Zoom 相关域名 |
