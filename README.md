@@ -85,11 +85,12 @@ OpenClash 也可能覆写端口、控制器、嗅探或 DNS 配置。排查时�
 
 ## Stash
 
-Stash 配置沿用 `clash/clash.ini` 的业务分流、策略组、地区筛选和默认选择，适用于 Stash iOS/tvOS 3.6+ 或 macOS 4.3+。
+默认配置 `stash.ini` 沿用 `clash/clash.ini` 的业务分流、策略组、地区筛选和默认选择，适用于 Stash iOS/tvOS 3.6+ 或 macOS 4.3+。
 
 | 文件 | 用途 |
 | --- | --- |
 | [stash.ini](stash/stash.ini) | subconverter 外部配置：生成节点、策略组和 Stash 分流规则 |
+| [stash-manual.ini](stash/stash-manual.ini) | 沿用 Stash 分流规则，按 Clash Manual 的方式手动选择节点，无地区、优选或自动测速组 |
 | [stash-base.yaml](stash/stash-base.yaml) | Stash 基础模板：DNS 分流、Fake-IP 例外和 Telegram IP 规则集 |
 
 ### 使用方式
@@ -100,7 +101,9 @@ Stash 配置沿用 `clash/clash.ini` 的业务分流、策略组、地区筛选�
 https://raw.githubusercontent.com/haoqianwei/my-clash-ini/main/stash/stash.ini
 ```
 
-转换服务需要支持 INI 模板变量，并能读取 `clash_rule_base` 指定的远程 YAML。只支持本地基础模板的自建服务，可将 `stash/stash-base.yaml` 放到服务的 `base/` 目录，并把 INI 中的 `clash_rule_base` 改为 `base/stash-base.yaml`。将转换得到的完整 YAML 订阅地址添加到 Stash；INI 和基础 YAML 本身都不包含节点，不能直接作为完整配置导入。
+使用手动版时，将上述地址末尾的 `stash.ini` 换成 `stash-manual.ini`。
+
+默认版需要转换服务支持 INI 模板变量。两个版本都需要服务能读取 `clash_rule_base` 指定的远程 YAML。只支持本地基础模板的自建服务，可将 `stash/stash-base.yaml` 放到服务的 `base/` 目录，并把 INI 中的 `clash_rule_base` 改为 `base/stash-base.yaml`。将转换得到的完整 YAML 订阅地址添加到 Stash；INI 和基础 YAML 本身都不包含节点，不能直接作为完整配置导入。
 
 新增文件提交并推送到 `main` 后，上述 GitHub Raw 地址才会生效。首次启用时，Stash 需要下载 GeoSite 数据和 Telegram IP 规则集，请先确保所选代理可用；GeoSite 数据由 Stash 按需加载，不使用 Mihomo 的 `geox-url`。
 
@@ -111,13 +114,13 @@ https://raw.githubusercontent.com/haoqianwei/my-clash-ini/main/stash/stash.ini
 - 保留 Stash 自带的 Fake-IP 接管方式，不配置路由器的 redir/tproxy 端口、DNS 监听、Mihomo 嗅探或地理数据库参数。私有域名返回真实 IP；对应本地服务仍须能从运行 Stash 的设备访问。
 - Stash 的 `GEOIP` 使用 MaxMind 数据库（保留 `GEOIP,LAN`）。Telegram 域名保留 `GEOSITE,telegram`，IP 则使用独立的 `telegram-ip` 规则集，来源与原 `geoip-lite.dat` 相同，每 24 小时更新。
 
-地区组仍要求订阅提供名称匹配的节点，“优选节点”仍按“落地”筛选。FCM 跟随 🔍 Google 策略组。空组回退、苹果和微软默认直连等行为沿用原配置。
+默认版的地区组仍要求订阅提供名称匹配的节点，“优选节点”仍按“落地”筛选。FCM 跟随 🔍 Google 策略组。空组回退、苹果和微软默认直连等行为沿用原配置。
 
 导入后，在 Stash 中确认国外策略组选择了有效代理，检查国内 DNS 直连、Cloudflare DoH 经代理，以及 Telegram IP 连接命中 `📲 Telegram`。Stash 专用参数参考[官方 DNS 文档](https://stash.wiki/features/dns-server)、[规则类型](https://stash.wiki/rules/rule-types)和[规则集合](https://stash.wiki/rules/rule-set)。
 
 ### 验证
 
-已使用 MetaCubeX/subconverter v0.9.2 发布包，将包含五个地区、落地节点和流量说明条目的模拟订阅转换为完整 YAML，确认保留 6 个有效节点、16 个策略组和 29 条规则。检查了策略组引用与循环、例外规则顺序、四个 DoH IP 的出口，以及 Telegram IPv4/IPv6 规则集。尚未在 Stash 客户端进行连接实测。
+默认版已使用 MetaCubeX/subconverter v0.9.2 发布包，将包含五个地区、落地节点和流量说明条目的模拟订阅转换为完整 YAML，确认保留 6 个有效节点、16 个策略组和 29 条规则。检查了策略组引用与循环、例外规则顺序、四个 DoH IP 的出口，以及 Telegram IPv4/IPv6 规则集。尚未在 Stash 客户端进行连接实测。
 
 ## 共享规则集
 
