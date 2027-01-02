@@ -9,10 +9,10 @@ const auto = '⚡ 自动选择'
 const direct = 'DIRECT'
 const tags = nodes.map(node => node.tag)
 const outbounds = [
-  { type: 'direct', tag: direct },
+  { type: 'selector', tag: main, outbounds: [auto, ...tags] },
   { type: 'urltest', tag: auto, outbounds: tags,
-    url: 'https://www.gstatic.com/generate_204', interval: '5m', tolerance: 50 },
-  { type: 'selector', tag: main, outbounds: [auto, ...tags] }
+    url: 'https://www.gstatic.com/generate_204', interval: '10m', tolerance: 100 },
+  { type: 'direct', tag: direct }
 ]
 
 // 同一张表决定路由优先级、DNS 上游和业务组的默认出口。
@@ -20,13 +20,11 @@ const policies = [
   [{ rule_set: 'private' }, direct],
   [{ domain_suffix: ['haoqianwei.com', 'haoqianwei.cn', 'italki.com'] }, direct],
   [{ domain_regex: ['^([^.]+\\.)*kanju[a-zA-Z0-9-]*\\.(ai|com)$'] }, direct],
-  [{ rule_set: 'googlefcm' }, '🔍 Google'],
   [{ rule_set: 'zoom' }, direct],
   [{ rule_set: 'category-ai-!cn' }, '🧚 AI'],
   [{ rule_set: 'google' }, '🔍 Google'],
   [{ rule_set: 'tiktok' }, '🎶 TikTok'],
   [{ rule_set: 'oracle' }, '☁️ Oracle', direct],
-  [{ rule_set: 'bbc' }, main],
   [{ rule_set: 'telegram' }, '📲 Telegram'],
   [{ rule_set: 'geoip-telegram' }, '📲 Telegram'],
   [{ rule_set: 'github' }, main],
@@ -46,7 +44,7 @@ const dnsRules = []
 const sets = []
 for (const [match, outbound, preferred = main] of policies) {
   if (!outbounds.some(group => group.tag === outbound)) {
-    const options = preferred === direct ? [direct, main] : [main, direct]
+    const options = preferred === direct ? [direct, main] : [main]
     outbounds.push({ type: 'selector', tag: outbound, outbounds: [...options, auto, ...tags] })
   }
   rules.push({ ...match, outbound })
@@ -73,11 +71,6 @@ if (tags.some(tag => !tag) || new Set(outbounds.map(o => o.tag)).size !== outbou
 }
 
 $content = JSON.stringify({
-  log: { level: 'warn' },
-  experimental: {
-    cache_file: { enabled: true, path: '/tmp/sing-box-openwrt.db' },
-    clash_api: { external_controller: '0.0.0.0:9090' }
-  },
   // Momo 按入站标签和端口生成防火墙及策略路由规则。
   inbounds: [
     { type: 'direct', tag: 'dns-in', listen: '0.0.0.0', listen_port: 1053 },
