@@ -90,7 +90,7 @@ $content = JSON.stringify({
     rules: dnsRules, final: 'global', reverse_mapping: true, strategy: 'ipv4_only'
   },
   route: {
-    auto_detect_interface: true, default_domain_resolver: { server: 'cn', strategy: 'prefer_ipv4' },
+    default_domain_resolver: { server: 'cn', strategy: 'prefer_ipv4' },
     rule_set: sets, rules, final: main
   }
 }, null, 2)
