@@ -71,6 +71,9 @@ if (tags.some(tag => !tag) || new Set(outbounds.map(o => o.tag)).size !== outbou
 }
 
 $content = JSON.stringify({
+  experimental: {
+    clash_api: { external_controller: '0.0.0.0:9090' }
+  },
   // Momo 按入站标签和端口生成防火墙及策略路由规则。
   inbounds: [
     { type: 'direct', tag: 'dns-in', listen: '0.0.0.0', listen_port: 1053 },
